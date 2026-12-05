@@ -122,7 +122,31 @@
       getNotaMarketData(coin)
     }
   </script>
-  
+  function calculateRSI(candles, period = 14) {
+  const closes = candles.map(candle => Number(candle[4]));
+
+  let gains = 0;
+  let losses = 0;
+
+  for (let i = 1; i <= period; i++) {
+    const change = closes[i] - closes[i - 1];
+
+    if (change > 0) {
+      gains += change;
+    } else {
+      losses -= change;
+    }
+  }
+
+  const averageGain = gains / period;
+  const averageLoss = losses / period;
+
+  if (averageLoss === 0) return 100;
+
+  const rs = averageGain / averageLoss;
+
+  return 100 - (100 / (1 + rs));
+}
 <script>
 async function getNotaMarketData(symbol) {
   const status = document.getElementById("status");
