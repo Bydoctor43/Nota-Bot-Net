@@ -179,6 +179,7 @@ async function getNotaMarketData(symbol) {
     const totalVolume = candles.reduce(
       (sum, candle) => sum + Number(candle[7]), 0
     );
+    const rsi = calculateRSI(candles, 14);
 
     output.textContent =
       "COIN: " + symbol.toUpperCase() +
