@@ -188,6 +188,7 @@ async function getNotaMarketData(symbol) {
       "\nİlk fiyat: " + firstPrice +
       "\nSon fiyat: " + lastPrice +
       "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
+      "\nRSI (14): " + rsi.toFixed(2) +
       "\nToplam işlem hacmi: " + totalVolume.toFixed(2) + " USDT";
 
     status.textContent = "GERÇEK VERİ BAĞLANTISI BAŞARILI.";
