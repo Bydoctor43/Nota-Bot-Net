@@ -213,10 +213,14 @@ async function getNotaMarketData(symbol, autoMode = false) {
     const rsi = calculateRSI(candles, 14);
 let strengthScore = 0;
 
-if (change > 0) strengthScore += 50;
-if (change > 3) strengthScore += 20;
-if (rsi >= 50 && rsi <= 70) strengthScore += 30;
-if (rsi > 70) strengthScore += 10;
+const performanceScore = Math.max(0, Math.min(40, 20 + change * 2));
+const rsiScore = Math.max(0, 30 - Math.abs(50 - rsi));
+const resistanceScore = change > -5 ? 20 : change > -10 ? 15 : change > -15 ? 10 : 5;
+const momentumScore = rsi > 40 ? 10 : rsi > 30 ? 7 : 4;
+
+strengthScore = Math.round(
+  performanceScore + rsiScore + resistanceScore + momentumScore
+);
 
 if (autoMode) {
   autoScanResults.push({
