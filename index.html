@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -81,7 +82,7 @@
 
   <main>
     <section class="panel">
-      <h2> // CRYPTO SCANNER</h2>
+      <h2>// CRYPTO SCANNER</h2>
       <p>Analiz edilecek coin sembolünü gir.</p>
       <input id="coin" placeholder="Örn: BTC, ETH, SOL">
       <button onclick="scanCoin()">COIN ANALİZ ET</button>
@@ -111,7 +112,6 @@
     function scanCoin() {
       const coin = document.getElementById("coin").value.trim().toUpperCase();
       const status = document.getElementById("status");
-      const output = document.getElementById("output");
 
       if (!/^[A-Z0-9]{2,15}$/.test(coin)) {
         status.textContent = "Geçerli bir coin sembolü gir.";
@@ -119,86 +119,85 @@
       }
 
       status.textContent = coin + " için analiz isteği hazırlandı.";
-      getNotaMarketData(coin)
-   <script>
-function calculateRSI(candles, period = 14) {
-  const closes = candles.map(candle => Number(candle[4]));
-
-  let gains = 0;
-  let losses = 0;
-
-  for (let i = 1; i <= period; i++) {
-    const change = closes[i] - closes[i - 1];
-
-    if (change > 0) {
-      gains += change;
-    } else {
-      losses -= change;
-    }
-  }
-
-  const averageGain = gains / period;
-  const averageLoss = losses / period;
-
-  if (averageLoss === 0) return 100;
-
-  const rs = averageGain / averageLoss;
-
-  return 100 - (100 / (1 + rs));
-}
-<script>
-async function getNotaMarketData(symbol) {
-  const status = document.getElementById("status");
-  const output = document.getElementById("output");
-
-  status.textContent = "GERÇEK PİYASA VERİLERİ ALINIYOR...";
-
-  try {
-    const pair = symbol.toUpperCase() + "USDT";
-
-    const response = await fetch(
-      "https://api.binance.com/api/v3/klines?symbol=" +
-      pair + "&interval=1h&limit=48"
-    );
-
-    if (!response.ok) {
-      throw new Error("Binance veri hatası: " + response.status);
+      getNotaMarketData(coin);
     }
 
-    const candles = await response.json();
+    function calculateRSI(candles, period = 14) {
+      const closes = candles.map(candle => Number(candle[4]));
 
-    if (!Array.isArray(candles) || candles.length === 0) {
-      throw new Error("Piyasa verisi bulunamadı.");
+      let gains = 0;
+      let losses = 0;
+
+      for (let i = 1; i <= period; i++) {
+        const change = closes[i] - closes[i - 1];
+
+        if (change > 0) {
+          gains += change;
+        } else {
+          losses -= change;
+        }
+      }
+
+      const averageGain = gains / period;
+      const averageLoss = losses / period;
+
+      if (averageLoss === 0) return 100;
+      if (averageGain === 0) return 0;
+
+      const rs = averageGain / averageLoss;
+      return 100 - (100 / (1 + rs));
     }
 
-    const firstPrice = Number(candles[0][1]);
-    const lastPrice = Number(candles[candles.length - 1][4]);
-    const change = ((lastPrice - firstPrice) / firstPrice) * 100;
+    async function getNotaMarketData(symbol) {
+      const status = document.getElementById("status");
+      const output = document.getElementById("output");
 
-    const totalVolume = candles.reduce(
-      (sum, candle) => sum + Number(candle[7]), 0
-    );
-    const rsi = calculateRSI(candles, 14);
+      status.textContent = "GERÇEK PİYASA VERİLERİ ALINIYOR...";
 
-    output.textContent =
-      "COIN: " + symbol.toUpperCase() +
-      "\nBorsa: Binance" +
-      "\nZaman aralığı: Son 48 saat" +
-      "\nİlk fiyat: " + firstPrice +
-      "\nSon fiyat: " + lastPrice +
-      "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
-      "\nRSI (14): " + rsi.toFixed(2) +
-      "\nToplam işlem hacmi: " + totalVolume.toFixed(2) + " USDT";
+      try {
+        const pair = symbol.toUpperCase() + "USDT";
 
-    status.textContent = "GERÇEK VERİ BAĞLANTISI BAŞARILI.";
-  } catch (error) {
-    status.textContent = "VERİ HATASI: " + error.message;
-  }
-}
-</script>
+        const response = await fetch(
+          "https://api.binance.com/api/v3/klines?symbol=" +
+          pair + "&interval=1h&limit=48"
+        );
+
+        if (!response.ok) {
+          throw new Error("Binance veri hatası: " + response.status);
+        }
+
+        const candles = await response.json();
+
+        if (!Array.isArray(candles) || candles.length < 15) {
+          throw new Error("Yeterli piyasa verisi bulunamadı.");
+        }
+
+        const firstPrice = Number(candles[0][1]);
+        const lastPrice = Number(candles[candles.length - 1][4]);
+        const change = ((lastPrice - firstPrice) / firstPrice) * 100;
+
+        const totalVolume = candles.reduce(
+          (sum, candle) => sum + Number(candle[7]), 0
+        );
+
+        const rsi = calculateRSI(candles, 14);
+
+        output.textContent =
+          "COIN: " + symbol.toUpperCase() +
+          "\nBorsa: Binance" +
+          "\nZaman aralığı: Son 48 saat" +
+          "\nİlk fiyat: " + firstPrice +
+          "\nSon fiyat: " + lastPrice +
+          "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
+          "\nRSI (14): " + rsi.toFixed(2) +
+          "\nToplam işlem hacmi: " + totalVolume.toFixed(2) + " USDT";
+
+        status.textContent = "GERÇEK VERİ BAĞLANTISI BAŞARILI.";
+
+      } catch (error) {
+        status.textContent = "VERİ HATASI: " + error.message;
+      }
+    }
+  </script>
 </body>
 </html>
-
-</body>
-</html>
-
