@@ -222,6 +222,14 @@ strengthScore = Math.round(
   performanceScore + rsiScore + resistanceScore + momentumScore
 );
 
+let signal = "BEKLE";
+
+if (strengthScore >= 65 && rsi >= 50 && rsi <= 70) {
+  signal = "AL";
+} else if (strengthScore <= 20 && rsi < 30) {
+  signal = "SAT";
+}
+
 if (autoMode) {
   autoScanResults.push({
     symbol: symbol,
