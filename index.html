@@ -239,18 +239,20 @@ if (autoMode) {
   });
 }
     const report =
-      "COIN: " + symbol +
-      "\nİlk fiyat: " + firstPrice +
-      "\nSon fiyat: " + lastPrice +
-      "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
-      "\nRSI (14): " + rsi.toFixed(2) +
-      "\nToplam hacim: " + totalVolume.toFixed(2) + " USDT";
+  "COIN: " + symbol +
+  "\nİlk fiyat: " + firstPrice +
+  "\nSon fiyat: " + lastPrice +
+  "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
+  "\nRSI (14): " + rsi.toFixed(2) +
+  "\nGüç puanı: " + strengthScore + "/100" +
+  "\nSİNYAL: " + signal +
+  "\nToplam hacim: " + totalVolume.toFixed(2) + " USDT";
 
-    output.textContent = report;
+output.textContent = report;
 
-    if (autoMode) {
-      results.textContent += report + "\n\n--------------------\n\n";
-    }
+if (autoMode) {
+  results.textContent += report + "\n\n--------------------\n\n";
+}
 
     if (!autoMode) {
       status.textContent = "GERÇEK VERİ BAĞLANTISI BAŞARILI.";
