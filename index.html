@@ -128,14 +128,14 @@ function scanCoin() {
   status.textContent = coin + " için analiz başlatıldı.";
   getNotaMarketData(coin);
 }
-
+let autoScanResults = [];
 // OTOMATİK TARAMA
 async function startAutoScan() {
   const status = document.getElementById("status");
   const results = document.getElementById("coinResults");
 
   const coins = ["BTC", "ETH", "BNB", "SOL", "XRP"];
-
+autoScanResults = [];
   results.textContent = "";
   status.textContent = "OTOMATİK TARAMA BAŞLATILDI...";
 
@@ -143,7 +143,7 @@ async function startAutoScan() {
     status.textContent = coin + " analiz ediliyor...";
     await getNotaMarketData(coin, true);
   }
-
+showCoinRanking();
   status.textContent = "OTOMATİK TARAMA TAMAMLANDI.";
 }
 
@@ -211,7 +211,21 @@ async function getNotaMarketData(symbol, autoMode = false) {
     );
 
     const rsi = calculateRSI(candles, 14);
+let strengthScore = 0;
 
+if (change > 0) strengthScore += 50;
+if (change > 3) strengthScore += 20;
+if (rsi >= 50 && rsi <= 70) strengthScore += 30;
+if (rsi > 70) strengthScore += 10;
+
+if (autoMode) {
+  autoScanResults.push({
+    symbol: symbol,
+    change: change,
+    rsi: rsi,
+    score: strengthScore
+  });
+}
     const report =
       "COIN: " + symbol +
       "\nİlk fiyat: " + firstPrice +
@@ -239,7 +253,29 @@ async function getNotaMarketData(symbol, autoMode = false) {
     }
   }
 }
+// COIN GÜÇ SIRALAMASI
+function showCoinRanking() {
+  const results = document.getElementById("coinResults");
 
+  autoScanResults.sort((a, b) => b.score - a.score);
+
+  let rankingHTML = `
+    <h2>COIN GÜÇ SIRALAMASI</h2>
+  `;
+
+  autoScanResults.forEach((coin, index) => {
+    rankingHTML += `
+      <div style="padding:12px;border-bottom:1px solid #174b30;">
+        <strong>${index + 1}. ${coin.symbol}</strong>
+        <br>Güç puanı: ${coin.score}/100
+        <br>48 saat değişim: ${coin.change.toFixed(2)}%
+        <br>RSI: ${coin.rsi.toFixed(2)}
+      </div>
+    `;
+  });
+
+  results.innerHTML = rankingHTML;
+}
   </script>
 </body>
 </html>
