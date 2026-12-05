@@ -1,1 +1,127 @@
 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOTA BOT | Crypto Intelligence</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #050806;
+      color: #d8ffe8;
+      font-family: monospace;
+    }
+    header {
+      padding: 22px;
+      border-bottom: 1px solid #174b30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      color: #39ff88;
+      font-size: 27px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+    .online { color: #39ff88; font-size: 12px; }
+    main {
+      max-width: 1000px;
+      margin: 35px auto;
+      padding: 15px;
+    }
+    .panel {
+      background: #0b120e;
+      border: 1px solid #174b30;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    h2 { color: #39ff88; font-size: 16px; }
+    input {
+      width: 100%;
+      padding: 15px;
+      background: #050806;
+      color: white;
+      border: 1px solid #267447;
+      border-radius: 7px;
+      font-size: 16px;
+      margin: 12px 0;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #39ff88;
+      color: #041008;
+      border: 0;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #20d96d; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+    .value { color: #39ff88; font-size: 20px; }
+    #status { color: #8da99a; font-size: 12px; }
+    @media(max-width:600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">NOTA BOT</div>
+    <div class="online">● SYSTEM ONLINE</div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2> // CRYPTO SCANNER</h2>
+      <p>Analiz edilecek coin sembolünü gir.</p>
+      <input id="coin" placeholder="Örn: BTC, ETH, SOL">
+      <button onclick="scanCoin()">COIN ANALİZ ET</button>
+      <p id="status">NOTA BOT analiz için hazır.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>WHALE TRACKER</h2>
+        <div class="value">ACTIVE</div>
+        <p>Büyük cüzdan hareketleri</p>
+      </div>
+      <div class="panel">
+        <h2>48H FORECAST</h2>
+        <div class="value" id="forecast">PENDING</div>
+        <p>Yapay zekâ tahmini</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>// ANALYSIS TERMINAL</h2>
+      <div id="output">NOTA BOT başlatıldı. Veri bağlantısı bekleniyor...</div>
+    </section>
+  </main>
+
+  <script>
+    function scanCoin() {
+      const coin = document.getElementById("coin").value.trim().toUpperCase();
+      const status = document.getElementById("status");
+      const output = document.getElementById("output");
+
+      if (!/^[A-Z0-9]{2,15}$/.test(coin)) {
+        status.textContent = "Geçerli bir coin sembolü gir.";
+        return;
+      }
+
+      status.textContent = coin + " için analiz isteği hazırlandı.";
+      output.textContent = coin + " seçildi. Piyasa veri bağlantısı henüz kurulmadı.";
+    }
+  </script>
+</body>
+</html>
+
