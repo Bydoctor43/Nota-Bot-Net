@@ -122,6 +122,58 @@
       output.textContent = coin + " seçildi. Piyasa veri bağlantısı henüz kurulmadı.";
     }
   </script>
+  
+<script>
+async function getNotaMarketData(symbol) {
+  const status = document.getElementById("status");
+  const output = document.getElementById("output");
+
+  status.textContent = "GERÇEK PİYASA VERİLERİ ALINIYOR...";
+
+  try {
+    const pair = symbol.toUpperCase() + "USDT";
+
+    const response = await fetch(
+      "https://api.binance.com/api/v3/klines?symbol=" +
+      pair + "&interval=1h&limit=48"
+    );
+
+    if (!response.ok) {
+      throw new Error("Binance veri hatası: " + response.status);
+    }
+
+    const candles = await response.json();
+
+    if (!Array.isArray(candles) || candles.length === 0) {
+      throw new Error("Piyasa verisi bulunamadı.");
+    }
+
+    const firstPrice = Number(candles[0][1]);
+    const lastPrice = Number(candles[candles.length - 1][4]);
+    const change = ((lastPrice - firstPrice) / firstPrice) * 100;
+
+    const totalVolume = candles.reduce(
+      (sum, candle) => sum + Number(candle[7]), 0
+    );
+
+    output.textContent =
+      "COIN: " + symbol.toUpperCase() +
+      "\nBorsa: Binance" +
+      "\nZaman aralığı: Son 48 saat" +
+      "\nİlk fiyat: " + firstPrice +
+      "\nSon fiyat: " + lastPrice +
+      "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
+      "\nToplam işlem hacmi: " + totalVolume.toFixed(2) + " USDT";
+
+    status.textContent = "GERÇEK VERİ BAĞLANTISI BAŞARILI.";
+  } catch (error) {
+    status.textContent = "VERİ HATASI: " + error.message;
+  }
+}
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
