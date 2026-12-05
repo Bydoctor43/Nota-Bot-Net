@@ -268,12 +268,20 @@ function showCoinRanking() {
   `;
 
   autoScanResults.forEach((coin, index) => {
+    let signal = "BEKLE";
+
+if (coin.score >= 65 && coin.rsi >= 50 && coin.rsi <= 70) {
+  signal = "AL";
+} else if (coin.score <= 20 && coin.rsi < 30) {
+  signal = "SAT";
+}
     rankingHTML += `
       <div style="padding:12px;border-bottom:1px solid #174b30;">
         <strong>${index + 1}. ${coin.symbol}</strong>
         <br>Güç puanı: ${coin.score}/100
         <br>48 saat değişim: ${coin.change.toFixed(2)}%
         <br>RSI: ${coin.rsi.toFixed(2)}
+        <br>Sinyal: ${signal}
       </div>
     `;
   });
