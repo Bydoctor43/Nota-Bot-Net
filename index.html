@@ -1,19 +1,21 @@
 
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NOTA BOT | Crypto Intelligence</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       background: #050806;
       color: #d8ffe8;
       font-family: monospace;
     }
+
     header {
       padding: 22px;
       border-bottom: 1px solid #174b30;
@@ -21,18 +23,25 @@
       justify-content: space-between;
       align-items: center;
     }
+
     .logo {
       color: #39ff88;
       font-size: 27px;
       font-weight: bold;
       letter-spacing: 3px;
     }
-    .online { color: #39ff88; font-size: 12px; }
+
+    .online {
+      color: #39ff88;
+      font-size: 12px;
+    }
+
     main {
       max-width: 1000px;
       margin: 35px auto;
       padding: 15px;
     }
+
     .panel {
       background: #0b120e;
       border: 1px solid #174b30;
@@ -40,7 +49,12 @@
       padding: 20px;
       margin-bottom: 20px;
     }
-    h2 { color: #39ff88; font-size: 16px; }
+
+    h2 {
+      color: #39ff88;
+      font-size: 16px;
+    }
+
     input {
       width: 100%;
       padding: 15px;
@@ -51,6 +65,7 @@
       font-size: 16px;
       margin: 12px 0;
     }
+
     button {
       width: 100%;
       padding: 15px;
@@ -60,64 +75,116 @@
       border-radius: 7px;
       font-weight: bold;
       cursor: pointer;
+      margin-bottom: 8px;
     }
-    button:hover { background: #20d96d; }
+
+    button:hover {
+      background: #20d96d;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 15px;
     }
-    .value { color: #39ff88; font-size: 20px; }
-    #status { color: #8da99a; font-size: 12px; }
+
+    .value {
+      color: #39ff88;
+      font-size: 20px;
+    }
+
+    #status {
+      color: #8da99a;
+      font-size: 12px;
+    }
+
     @media(max-width:600px) {
-      .grid { grid-template-columns: 1fr; }
+      .grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
+
 <body>
-  <header>
-    <div class="logo">NOTA BOT</div>
-    <div class="online">● SYSTEM ONLINE</div>
-  </header>
 
-  <main>
-    <section class="panel">
-      <h2>// CRYPTO SCANNER</h2>
-      <p>Analiz edilecek coin sembolünü gir.</p>
-      <button onclick="startAutoScan()">OTOMATİK TARA</button>
-      <input id="coin" placeholder="Örn: BTC, ETH, SOL">
-      <button onclick="scanCoin()">COIN ANALİZ ET</button>
-      <p id="status">NOTA BOT analiz için hazır.</p><div id="autoResults" class="panel">
-  <h2>OTOMATİK TARAMA SONUÇLARI</h2>
-  <div id="coinResults">
-    Tarama bekleniyor...
-  </div>
-</div>
-    </section>
+<header>
+  <div class="logo">NOTA BOT</div>
+  <div class="online">● SYSTEM ONLINE</div>
+</header>
 
-    <section class="grid">
-      <div class="panel">
-        <h2>WHALE TRACKER</h2>
-        <div class="value">ACTIVE</div>
-        <p>Büyük cüzdan hareketleri</p>
+<main>
+
+  <section class="panel">
+    <h2>// CRYPTO SCANNER</h2>
+
+    <p>Analiz edilecek coin sembolünü gir.</p>
+
+    <button id="autoButton" onclick="startAutoScan()">
+      OTOMATİK TARA
+    </button>
+
+    <input id="coin" placeholder="Örn: BTC, ETH, SOL">
+
+    <button id="scanButton" onclick="scanCoin()">
+      COIN ANALİZ ET
+    </button>
+
+    <p id="status">NOTA BOT analiz için hazır.</p>
+
+    <div id="autoResults" class="panel">
+      <h2>OTOMATİK TARAMA SONUÇLARI</h2>
+
+      <div id="coinResults">
+        Tarama bekleniyor...
       </div>
-      <div class="panel">
-        <h2>48H FORECAST</h2>
-        <div class="value" id="forecast">PENDING</div>
-        <p>Yapay zekâ tahmini</p>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="panel">
-      <h2>// ANALYSIS TERMINAL</h2>
-      <div id="output">NOTA BOT başlatıldı. Veri bağlantısı bekleniyor...</div>
-    </section>
-  </main>
+  <section class="grid">
 
-  <script>
-    
-function scanCoin() {
-  const coin = document.getElementById("coin").value.trim().toUpperCase();
+    <div class="panel">
+      <h2>WHALE TRACKER</h2>
+      <div class="value">ACTIVE</div>
+      <p>Büyük cüzdan hareketleri</p>
+    </div>
+
+    <div class="panel">
+      <h2>48H FORECAST</h2>
+      <div class="value" id="forecast">PENDING</div>
+      <p>Yapay zekâ tahmini</p>
+    </div>
+
+  </section>
+
+  <section class="panel">
+    <h2>// ANALYSIS TERMINAL</h2>
+    <div id="output">
+      NOTA BOT başlatıldı. Veri bağlantısı bekleniyor...
+    </div>
+  </section>
+
+</main>
+
+<script>
+
+// GLOBAL VERİLER
+let autoScanResults = [];
+let scanInProgress = false;
+
+
+// MANUEL COIN ANALİZİ
+async function scanCoin() {
+
+  const coin = document.getElementById("coin").value
+    .trim()
+    .toUpperCase();
+
   const status = document.getElementById("status");
 
   if (!/^[A-Z0-9]{2,15}$/.test(coin)) {
@@ -126,42 +193,79 @@ function scanCoin() {
   }
 
   status.textContent = coin + " için analiz başlatıldı.";
-  getNotaMarketData(coin);
+
+  await getNotaMarketData(coin);
 }
-let autoScanResults = [];
+
+
 // OTOMATİK TARAMA
 async function startAutoScan() {
+
+  if (scanInProgress) return;
+
+  scanInProgress = true;
+
   const status = document.getElementById("status");
   const results = document.getElementById("coinResults");
+  const button = document.getElementById("autoButton");
 
   const coins = ["BTC", "ETH", "BNB", "SOL", "XRP"];
-autoScanResults = [];
+
+  autoScanResults = [];
+
   results.textContent = "";
+
+  button.disabled = true;
+
   status.textContent = "OTOMATİK TARAMA BAŞLATILDI...";
 
-  for (const coin of coins) {
-    status.textContent = coin + " analiz ediliyor...";
-    await getNotaMarketData(coin, true);
+  try {
+
+    for (const coin of coins) {
+
+      status.textContent = coin + " analiz ediliyor...";
+
+      await getNotaMarketData(coin, true);
+
+    }
+
+    showCoinRanking();
+    showBestOpportunities();
+    showDipTracking();
+
+    status.textContent =
+      "OTOMATİK TARAMA TAMAMLANDI. " +
+      autoScanResults.length + "/" + coins.length +
+      " coin analiz edildi.";
+
+  } finally {
+
+    scanInProgress = false;
+    button.disabled = false;
+
   }
-showCoinRanking();
-  showBestOpportunities();
-	showDipTracking();
-  status.textContent = "OTOMATİK TARAMA TAMAMLANDI.";
 }
-		// NOTA BOT DİP TAKİP SİSTEMİ
+
+
+// DİP TAKİP SİSTEMİ
 function showDipTracking() {
+
   const results = document.getElementById("coinResults");
 
   const candidates = autoScanResults
     .filter(coin => coin.rsi < 35)
-    .sort((a, b) => b.rsi - a.rsi);
+    .sort((a, b) => a.rsi - b.rsi);
 
   let html = "<h2>DİP TAKİP SİSTEMİ</h2>";
 
   if (candidates.length === 0) {
+
     html += "<p>Şu an aşırı satım bölgesinde coin bulunamadı.</p>";
+
   } else {
+
     candidates.forEach((coin, index) => {
+
       const recovery =
         coin.momentum > 0 && coin.volumeRatio > 1.2;
 
@@ -174,25 +278,39 @@ function showDipTracking() {
           <br>Durum: ${recovery ? "TOPARLANMA İŞARETİ" : "DİP TAKİBİNDE"}
         </div>
       `;
+
     });
+
   }
 
   results.innerHTML += html;
+
 }
-    // OTOMATİK FIRSAT ANALİZİ
+
+
+// OTOMATİK FIRSAT ANALİZİ
 function showBestOpportunities() {
+
   const results = document.getElementById("coinResults");
 
   const opportunities = autoScanResults
-    .filter(coin => coin.score >= 50 && coin.rsi >= 40 && coin.rsi <= 70)
+    .filter(coin =>
+      coin.score >= 50 &&
+      coin.rsi >= 40 &&
+      coin.rsi <= 70
+    )
     .sort((a, b) => b.score - a.score);
 
   let html = "<h2>EN İYİ FIRSAT ADAYLARI</h2>";
 
   if (opportunities.length === 0) {
+
     html += "<p>Şu an uygun fırsat adayı bulunamadı.</p>";
+
   } else {
+
     opportunities.forEach((coin, index) => {
+
       html += `
         <div style="padding:12px;border-bottom:1px solid #174b30;">
           <strong>${index + 1}. ${coin.symbol}</strong>
@@ -201,19 +319,25 @@ function showBestOpportunities() {
           <br>48 saat değişim: ${coin.change.toFixed(2)}%
         </div>
       `;
+
     });
+
   }
 
   results.innerHTML += html;
+
 }
 
-// RSI HESAPLAMA
 
 // GELİŞMİŞ RSI HESAPLAMA (WILDER)
 function calculateRSI(candles, period = 14) {
+
   const closes = candles.map(candle => Number(candle[4]));
 
-  if (closes.length <= period) {
+  if (
+    closes.length <= period ||
+    closes.some(price => !Number.isFinite(price))
+  ) {
     return null;
   }
 
@@ -221,16 +345,19 @@ function calculateRSI(candles, period = 14) {
   let losses = 0;
 
   for (let i = 1; i <= period; i++) {
+
     const change = closes[i] - closes[i - 1];
 
     gains += Math.max(change, 0);
     losses += Math.max(-change, 0);
+
   }
 
   let averageGain = gains / period;
   let averageLoss = losses / period;
 
   for (let i = period + 1; i < closes.length; i++) {
+
     const change = closes[i] - closes[i - 1];
 
     const gain = Math.max(change, 0);
@@ -241,6 +368,7 @@ function calculateRSI(candles, period = 14) {
 
     averageLoss =
       ((averageLoss * (period - 1)) + loss) / period;
+
   }
 
   if (averageGain === 0 && averageLoss === 0) return 50;
@@ -250,12 +378,13 @@ function calculateRSI(candles, period = 14) {
   const rs = averageGain / averageLoss;
 
   return 100 - (100 / (1 + rs));
+
 }
-	  
-}
+
 
 // BINANCE VERİ BAĞLANTISI
 async function getNotaMarketData(symbol, autoMode = false) {
+
   const status = document.getElementById("status");
   const output = document.getElementById("output");
   const results = document.getElementById("coinResults");
@@ -263,6 +392,7 @@ async function getNotaMarketData(symbol, autoMode = false) {
   status.textContent = symbol + " piyasa verileri alınıyor...";
 
   try {
+
     const pair = symbol.toUpperCase() + "USDT";
 
     const response = await fetch(
@@ -283,108 +413,196 @@ async function getNotaMarketData(symbol, autoMode = false) {
     const firstPrice = Number(candles[0][1]);
     const lastPrice = Number(candles[candles.length - 1][4]);
 
+    if (
+      !Number.isFinite(firstPrice) ||
+      !Number.isFinite(lastPrice) ||
+      firstPrice <= 0
+    ) {
+      throw new Error("Geçersiz fiyat verisi.");
+    }
+
     const change =
       ((lastPrice - firstPrice) / firstPrice) * 100;
 
     const totalVolume = candles.reduce(
-      (sum, candle) => sum + Number(candle[7]), 0
+      (sum, candle) => sum + Number(candle[7]),
+      0
     );
 
     const rsi = calculateRSI(candles, 14);
-let strengthScore = 0;
 
-const performanceScore = Math.max(0, Math.min(40, 20 + change * 2));
-const rsiScore = Math.max(0, 30 - Math.abs(50 - rsi));
-const resistanceScore = change > -5 ? 20 : change > -10 ? 15 : change > -15 ? 10 : 5;
-const momentumScore = rsi > 40 ? 10 : rsi > 30 ? 7 : 4;
+    if (rsi === null || !Number.isFinite(rsi)) {
+      throw new Error(
+        "RSI hesaplanamadı. Yetersiz veya geçersiz veri."
+      );
+    }
 
-strengthScore = Math.round(
-  performanceScore + rsiScore + resistanceScore + momentumScore
-);
 
-let signal = "BEKLE";
+    // GÜÇ PUANI HESAPLAMA
+    const performanceScore = Math.max(
+      0,
+      Math.min(40, 20 + change * 2)
+    );
 
-if (strengthScore >= 65 && rsi >= 50 && rsi <= 70) {
-  signal = "AL";
-} else if (strengthScore <= 20 && rsi < 30) {
-  signal = "SAT";
-}
+    const rsiScore = Math.max(
+      0,
+      30 - Math.abs(50 - rsi)
+    );
 
-if (autoMode) {
-  const recentClose = Number(candles[candles.length - 1][4]);
-  const previousClose = Number(candles[candles.length - 4][4]);
+    const resistanceScore =
+      change > -5 ? 20 :
+      change > -10 ? 15 :
+      change > -15 ? 10 : 5;
 
-  const shortMomentum =
-    ((recentClose - previousClose) / previousClose) * 100;
+    const momentumScore =
+      rsi > 40 ? 10 :
+      rsi > 30 ? 7 : 4;
 
-  const recentVolume = candles.slice(-3).reduce(
-    (sum, candle) => sum + Number(candle[7]), 0
-  ) / 3;
+    const strengthScore = Math.round(
+      performanceScore +
+      rsiScore +
+      resistanceScore +
+      momentumScore
+    );
 
-  const previousVolume = candles.slice(-15, -3).reduce(
-    (sum, candle) => sum + Number(candle[7]), 0
-  ) / 12;
 
-  const volumeRatio = previousVolume > 0
-    ? recentVolume / previousVolume
-    : 0;
+    // SİNYAL HESAPLAMA
+    let signal = "BEKLE";
 
-  autoScanResults.push({
-    symbol: symbol,
-    change: change,
-    rsi: rsi,
-    score: strengthScore,
-    momentum: shortMomentum,
-    volumeRatio: volumeRatio
-  });
-}
+    if (strengthScore >= 65 && rsi >= 50 && rsi <= 70) {
+
+      signal = "AL";
+
+    } else if (strengthScore <= 20 && rsi < 30) {
+
+      signal = "SAT";
+
+    }
+
+
+    // OTOMATİK TARAMA VERİLERİ
+    if (autoMode) {
+
+      const recentClose = Number(
+        candles[candles.length - 1][4]
+      );
+
+      const previousClose = Number(
+        candles[candles.length - 4][4]
+      );
+
+      const shortMomentum =
+        previousClose > 0
+          ? ((recentClose - previousClose) / previousClose) * 100
+          : 0;
+
+      const recentVolume = candles.slice(-3).reduce(
+        (sum, candle) => sum + Number(candle[7]),
+        0
+      ) / 3;
+
+      const previousVolume = candles.slice(-15, -3).reduce(
+        (sum, candle) => sum + Number(candle[7]),
+        0
+      ) / 12;
+
+      const volumeRatio = previousVolume > 0
+        ? recentVolume / previousVolume
+        : 0;
+
+      autoScanResults.push({
+
+        symbol: symbol,
+        change: change,
+        rsi: rsi,
+        score: strengthScore,
+        momentum: shortMomentum,
+        volumeRatio: volumeRatio
+
+      });
+
+    }
+
+
+    // ANALİZ RAPORU
     const report =
-  "COIN: " + symbol +
-  "\nİlk fiyat: " + firstPrice +
-  "\nSon fiyat: " + lastPrice +
-  "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
-  "\nRSI (14): " + rsi.toFixed(2) +
-  "\nGüç puanı: " + strengthScore + "/100" +
-  "\nSİNYAL: " + signal +
-  "\nToplam hacim: " + totalVolume.toFixed(2) + " USDT";
+      "COIN: " + symbol +
+      "\nİlk fiyat: " + firstPrice +
+      "\nSon fiyat: " + lastPrice +
+      "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
+      "\nRSI (14): " + rsi.toFixed(2) +
+      "\nGüç puanı: " + strengthScore + "/100" +
+      "\nSİNYAL: " + signal +
+      "\nToplam hacim: " + totalVolume.toFixed(2) + " USDT";
 
-output.textContent = report;
+    output.textContent = report;
 
-if (autoMode) {
-  results.textContent += report + "\n\n--------------------\n\n";
-}
+    if (autoMode) {
+
+      results.textContent +=
+        report + "\n\n--------------------\n\n";
+
+    }
 
     if (!autoMode) {
-      status.textContent = "GERÇEK VERİ BAĞLANTISI BAŞARILI.";
+
+      status.textContent =
+        "GERÇEK VERİ BAĞLANTISI BAŞARILI.";
+
     }
 
   } catch (error) {
-    status.textContent = "VERİ HATASI: " + error.message;
+
+    status.textContent =
+      symbol + " VERİ HATASI: " + error.message;
 
     if (autoMode) {
+
       results.textContent +=
-        symbol + " analiz edilemedi: " + error.message + "\n\n";
+        symbol + " analiz edilemedi: " +
+        error.message + "\n\n";
+
     }
+
   }
+
 }
+
+
 // COIN GÜÇ SIRALAMASI
 function showCoinRanking() {
+
   const results = document.getElementById("coinResults");
 
-  autoScanResults.sort((a, b) => b.score - a.score);
+  autoScanResults.sort(
+    (a, b) => b.score - a.score
+  );
 
   let rankingHTML = `
     <h2>COIN GÜÇ SIRALAMASI</h2>
   `;
 
   autoScanResults.forEach((coin, index) => {
+
     let signal = "BEKLE";
 
-if (coin.score >= 65 && coin.rsi >= 50 && coin.rsi <= 70) {
-  signal = "AL";
-} else if (coin.score <= 20 && coin.rsi < 30) {
-  signal = "SAT";
-}
+    if (
+      coin.score >= 65 &&
+      coin.rsi >= 50 &&
+      coin.rsi <= 70
+    ) {
+
+      signal = "AL";
+
+    } else if (
+      coin.score <= 20 &&
+      coin.rsi < 30
+    ) {
+
+      signal = "SAT";
+
+    }
+
     rankingHTML += `
       <div style="padding:12px;border-bottom:1px solid #174b30;">
         <strong>${index + 1}. ${coin.symbol}</strong>
@@ -394,10 +612,14 @@ if (coin.score >= 65 && coin.rsi >= 50 && coin.rsi <= 70) {
         <br>Sinyal: ${signal}
       </div>
     `;
+
   });
 
   results.innerHTML = rankingHTML;
+
 }
-  </script>
+
+</script>
+
 </body>
 </html>
