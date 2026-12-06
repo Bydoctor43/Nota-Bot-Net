@@ -145,7 +145,39 @@ autoScanResults = [];
   }
 showCoinRanking();
   showBestOpportunities();
+	showDipTracking();
   status.textContent = "OTOMATİK TARAMA TAMAMLANDI.";
+}
+		// NOTA BOT DİP TAKİP SİSTEMİ
+function showDipTracking() {
+  const results = document.getElementById("coinResults");
+
+  const candidates = autoScanResults
+    .filter(coin => coin.rsi < 35)
+    .sort((a, b) => b.rsi - a.rsi);
+
+  let html = "<h2>DİP TAKİP SİSTEMİ</h2>";
+
+  if (candidates.length === 0) {
+    html += "<p>Şu an aşırı satım bölgesinde coin bulunamadı.</p>";
+  } else {
+    candidates.forEach((coin, index) => {
+      const recovery =
+        coin.momentum > 0 && coin.volumeRatio > 1.2;
+
+      html += `
+        <div style="padding:12px;border-bottom:1px solid #174b30;">
+          <strong>${index + 1}. ${coin.symbol}</strong>
+          <br>RSI: ${coin.rsi.toFixed(2)}
+          <br>Momentum: ${coin.momentum.toFixed(2)}%
+          <br>Hacim oranı: ${coin.volumeRatio.toFixed(2)}x
+          <br>Durum: ${recovery ? "TOPARLANMA İŞARETİ" : "DİP TAKİBİNDE"}
+        </div>
+      `;
+    });
+  }
+
+  results.innerHTML += html;
 }
     // OTOMATİK FIRSAT ANALİZİ
 function showBestOpportunities() {
@@ -259,11 +291,31 @@ if (strengthScore >= 65 && rsi >= 50 && rsi <= 70) {
 }
 
 if (autoMode) {
+  const recentClose = Number(candles[candles.length - 1][4]);
+  const previousClose = Number(candles[candles.length - 4][4]);
+
+  const shortMomentum =
+    ((recentClose - previousClose) / previousClose) * 100;
+
+  const recentVolume = candles.slice(-3).reduce(
+    (sum, candle) => sum + Number(candle[7]), 0
+  ) / 3;
+
+  const previousVolume = candles.slice(-15, -3).reduce(
+    (sum, candle) => sum + Number(candle[7]), 0
+  ) / 12;
+
+  const volumeRatio = previousVolume > 0
+    ? recentVolume / previousVolume
+    : 0;
+
   autoScanResults.push({
     symbol: symbol,
     change: change,
     rsi: rsi,
-    score: strengthScore
+    score: strengthScore,
+    momentum: shortMomentum,
+    volumeRatio: volumeRatio
   });
 }
     const report =
