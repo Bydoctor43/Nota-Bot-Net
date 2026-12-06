@@ -144,7 +144,35 @@ autoScanResults = [];
     await getNotaMarketData(coin, true);
   }
 showCoinRanking();
+  showBestOpportunities();
   status.textContent = "OTOMATİK TARAMA TAMAMLANDI.";
+}
+    // OTOMATİK FIRSAT ANALİZİ
+function showBestOpportunities() {
+  const results = document.getElementById("coinResults");
+
+  const opportunities = autoScanResults
+    .filter(coin => coin.score >= 50 && coin.rsi >= 40 && coin.rsi <= 70)
+    .sort((a, b) => b.score - a.score);
+
+  let html = "<h2>EN İYİ FIRSAT ADAYLARI</h2>";
+
+  if (opportunities.length === 0) {
+    html += "<p>Şu an uygun fırsat adayı bulunamadı.</p>";
+  } else {
+    opportunities.forEach((coin, index) => {
+      html += `
+        <div style="padding:12px;border-bottom:1px solid #174b30;">
+          <strong>${index + 1}. ${coin.symbol}</strong>
+          <br>Güç puanı: ${coin.score}/100
+          <br>RSI: ${coin.rsi.toFixed(2)}
+          <br>48 saat değişim: ${coin.change.toFixed(2)}%
+        </div>
+      `;
+    });
+  }
+
+  results.innerHTML += html;
 }
 
 // RSI HESAPLAMA
