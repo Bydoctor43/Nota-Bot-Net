@@ -380,7 +380,30 @@ function calculateRSI(candles, period = 14) {
   return 100 - (100 / (1 + rs));
 
 }
+// NOTA BOT TREND ANALİZİ
+function calculateTrend(candles) {
+  const closes = candles.map(candle => Number(candle[4]));
 
+  if (closes.length < 40) {
+    return "VERİ YETERSİZ";
+  }
+
+  const recent = closes.slice(-20);
+  const previous = closes.slice(-40, -20);
+
+  const recentAvg =
+    recent.reduce((a, b) => a + b, 0) / recent.length;
+
+  const previousAvg =
+    previous.reduce((a, b) => a + b, 0) / previous.length;
+
+  const change = ((recentAvg - previousAvg) / previousAvg) * 100;
+
+  if (change > 0.5) return "YUKSELIS";
+  if (change < -0.5) return "DUSUS";
+
+  return "YATAY";
+}
 
 // BINANCE VERİ BAĞLANTISI
 async function getNotaMarketData(symbol, autoMode = false) {
@@ -436,6 +459,7 @@ async function getNotaMarketData(symbol, autoMode = false) {
         "RSI hesaplanamadı. Yetersiz veya geçersiz veri."
       );
     }
+    const trend = calculateTrend(candles);
 
 
     // GÜÇ PUANI HESAPLAMA
@@ -469,7 +493,7 @@ async function getNotaMarketData(symbol, autoMode = false) {
     // SİNYAL HESAPLAMA
     let signal = "BEKLE";
 
-    if (strengthScore >= 65 && rsi >= 50 && rsi <= 70) {
+    if (strengthScore >= 65 && rsi >= 50 && rsi <= 70 && trend === "YUKSELIS") {
 
       signal = "AL";
 
@@ -515,6 +539,7 @@ async function getNotaMarketData(symbol, autoMode = false) {
         symbol: symbol,
         change: change,
         rsi: rsi,
+        trend: trend,
         score: strengthScore,
         momentum: shortMomentum,
         volumeRatio: volumeRatio
@@ -531,6 +556,7 @@ async function getNotaMarketData(symbol, autoMode = false) {
       "\nSon fiyat: " + lastPrice +
       "\n48 saatlik değişim: " + change.toFixed(2) + "%" +
       "\nRSI (14): " + rsi.toFixed(2) +
+      "\nTREND: " + trend +
       "\nGüç puanı: " + strengthScore + "/100" +
       "\nSİNYAL: " + signal +
       "\nToplam hacim: " + totalVolume.toFixed(2) + " USDT";
@@ -590,7 +616,9 @@ function showCoinRanking() {
       coin.score >= 65 &&
       coin.rsi >= 50 &&
       coin.rsi <= 70
-    ) {
+      coin.trend === "YUKSELIS"
+      ) {
+        
 
       signal = "AL";
 
@@ -609,6 +637,7 @@ function showCoinRanking() {
         <br>Güç puanı: ${coin.score}/100
         <br>48 saat değişim: ${coin.change.toFixed(2)}%
         <br>RSI: ${coin.rsi.toFixed(2)}
+        <br>Trend: ${coin.trend}
         <br>Sinyal: ${signal}
       </div>
     `;
