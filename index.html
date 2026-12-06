@@ -208,8 +208,14 @@ function showBestOpportunities() {
 }
 
 // RSI HESAPLAMA
+
+// GELİŞMİŞ RSI HESAPLAMA (WILDER)
 function calculateRSI(candles, period = 14) {
   const closes = candles.map(candle => Number(candle[4]));
+
+  if (closes.length <= period) {
+    return null;
+  }
 
   let gains = 0;
   let losses = 0;
@@ -217,10 +223,35 @@ function calculateRSI(candles, period = 14) {
   for (let i = 1; i <= period; i++) {
     const change = closes[i] - closes[i - 1];
 
-    if (change > 0) {
-      gains += change;
-    } else {
-      losses -= change;
+    gains += Math.max(change, 0);
+    losses += Math.max(-change, 0);
+  }
+
+  let averageGain = gains / period;
+  let averageLoss = losses / period;
+
+  for (let i = period + 1; i < closes.length; i++) {
+    const change = closes[i] - closes[i - 1];
+
+    const gain = Math.max(change, 0);
+    const loss = Math.max(-change, 0);
+
+    averageGain =
+      ((averageGain * (period - 1)) + gain) / period;
+
+    averageLoss =
+      ((averageLoss * (period - 1)) + loss) / period;
+  }
+
+  if (averageGain === 0 && averageLoss === 0) return 50;
+  if (averageLoss === 0) return 100;
+  if (averageGain === 0) return 0;
+
+  const rs = averageGain / averageLoss;
+
+  return 100 - (100 / (1 + rs));
+}
+
     }
   }
 
