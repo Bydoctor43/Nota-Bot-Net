@@ -139,10 +139,7 @@
 
     <div id="autoResults" class="panel">
       <h2>OTOMATİK TARAMA SONUÇLARI</h2>
-
-      <div id="coinResults">
-        Tarama bekleniyor...
-      </div>
+      <div id="coinResults">Tarama bekleniyor...</div>
     </div>
   </section>
 
@@ -186,15 +183,26 @@ async function scanCoin() {
     .toUpperCase();
 
   const status = document.getElementById("status");
+  const button = document.getElementById("scanButton");
 
   if (!/^[A-Z0-9]{2,15}$/.test(coin)) {
     status.textContent = "Geçerli bir coin sembolü gir.";
     return;
   }
 
-  status.textContent = coin + " için analiz başlatıldı.";
+  if (scanInProgress) {
+    status.textContent = "Otomatik tarama devam ediyor.";
+    return;
+  }
 
-  await getNotaMarketData(coin);
+  button.disabled = true;
+
+  try {
+    status.textContent = coin + " için analiz başlatıldı.";
+    await getNotaMarketData(coin);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 
@@ -212,9 +220,7 @@ async function startAutoScan() {
   const coins = ["BTC", "ETH", "BNB", "SOL", "XRP"];
 
   autoScanResults = [];
-
   results.textContent = "";
-
   button.disabled = true;
 
   status.textContent = "OTOMATİK TARAMA BAŞLATILDI...";
@@ -222,11 +228,8 @@ async function startAutoScan() {
   try {
 
     for (const coin of coins) {
-
       status.textContent = coin + " analiz ediliyor...";
-
       await getNotaMarketData(coin, true);
-
     }
 
     showCoinRanking();
@@ -237,6 +240,10 @@ async function startAutoScan() {
       "OTOMATİK TARAMA TAMAMLANDI. " +
       autoScanResults.length + "/" + coins.length +
       " coin analiz edildi.";
+
+  } catch (error) {
+
+    status.textContent = "TARAMA HATASI: " + error.message;
 
   } finally {
 
@@ -284,7 +291,6 @@ function showDipTracking() {
   }
 
   results.innerHTML += html;
-
 }
 
 
@@ -316,6 +322,7 @@ function showBestOpportunities() {
           <strong>${index + 1}. ${coin.symbol}</strong>
           <br>Güç puanı: ${coin.score}/100
           <br>RSI: ${coin.rsi.toFixed(2)}
+          <br>Trend: ${coin.trend}
           <br>48 saat değişim: ${coin.change.toFixed(2)}%
         </div>
       `;
@@ -325,7 +332,6 @@ function showBestOpportunities() {
   }
 
   results.innerHTML += html;
-
 }
 
 
@@ -378,13 +384,18 @@ function calculateRSI(candles, period = 14) {
   const rs = averageGain / averageLoss;
 
   return 100 - (100 / (1 + rs));
-
 }
+
+
 // NOTA BOT TREND ANALİZİ
 function calculateTrend(candles) {
+
   const closes = candles.map(candle => Number(candle[4]));
 
-  if (closes.length < 40) {
+  if (
+    closes.length < 40 ||
+    closes.some(price => !Number.isFinite(price))
+  ) {
     return "VERİ YETERSİZ";
   }
 
@@ -397,13 +408,17 @@ function calculateTrend(candles) {
   const previousAvg =
     previous.reduce((a, b) => a + b, 0) / previous.length;
 
-  const change = ((recentAvg - previousAvg) / previousAvg) * 100;
+  if (previousAvg <= 0) return "VERİ YETERSİZ";
+
+  const change =
+    ((recentAvg - previousAvg) / previousAvg) * 100;
 
   if (change > 0.5) return "YUKSELIS";
   if (change < -0.5) return "DUSUS";
 
   return "YATAY";
 }
+
 
 // BINANCE VERİ BAĞLANTISI
 async function getNotaMarketData(symbol, autoMode = false) {
@@ -429,7 +444,7 @@ async function getNotaMarketData(symbol, autoMode = false) {
 
     const candles = await response.json();
 
-    if (!Array.isArray(candles) || candles.length < 15) {
+    if (!Array.isArray(candles) || candles.length < 40) {
       throw new Error("Yeterli piyasa verisi bulunamadı.");
     }
 
@@ -455,10 +470,9 @@ async function getNotaMarketData(symbol, autoMode = false) {
     const rsi = calculateRSI(candles, 14);
 
     if (rsi === null || !Number.isFinite(rsi)) {
-      throw new Error(
-        "RSI hesaplanamadı. Yetersiz veya geçersiz veri."
-      );
+      throw new Error("RSI hesaplanamadı. Geçersiz veri.");
     }
+
     const trend = calculateTrend(candles);
 
 
@@ -493,11 +507,19 @@ async function getNotaMarketData(symbol, autoMode = false) {
     // SİNYAL HESAPLAMA
     let signal = "BEKLE";
 
-    if (strengthScore >= 65 && rsi >= 50 && rsi <= 70 && trend === "YUKSELIS") {
+    if (
+      strengthScore >= 65 &&
+      rsi >= 50 &&
+      rsi <= 70 &&
+      trend === "YUKSELIS"
+    ) {
 
       signal = "AL";
 
-    } else if (strengthScore <= 20 && rsi < 30) {
+    } else if (
+      strengthScore <= 20 &&
+      rsi < 30
+    ) {
 
       signal = "SAT";
 
@@ -591,7 +613,6 @@ async function getNotaMarketData(symbol, autoMode = false) {
     }
 
   }
-
 }
 
 
@@ -615,10 +636,9 @@ function showCoinRanking() {
     if (
       coin.score >= 65 &&
       coin.rsi >= 50 &&
-      coin.rsi <= 70
+      coin.rsi <= 70 &&
       coin.trend === "YUKSELIS"
-      ) {
-        
+    ) {
 
       signal = "AL";
 
